@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0F" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Wealth OS" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Wealth OS</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #0A0A0F;
+      --surface: #12121A;
+      --border: #1E1E2E;
+      --text: #E8E8E0;
+      --muted: #555;
+      --green: #00FF94;
+      --blue: #00C2FF;
+      --orange: #FF6B35;
+      --red: #FF4444;
+      --yellow: #FFB800;
+      --pink: #FF3CAC;
+      --gold: #FFD700;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Courier New', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    /* ── NAV BAR ── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: #0E0E18;
+      border-top: 1px solid var(--border);
+      display: flex;
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 100;
+    }
+    .nav-btn {
+      flex: 1; background: none; border: none; color: var(--muted);
+      padding: 10px 4px; font-family: 'Courier New', monospace;
+      font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
+      cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; transition: color 0.2s;
+    }
+    .nav-btn.active { color: var(--green); }
+    .nav-btn .icon { font-size: 20px; }
+
+    /* ── PAGES ── */
+    .page { display: none; padding: 0 0 80px 0; }
+    .page.active { display: block; }
+
+    /* ── HEADER ── */
+    .header {
+      padding: 52px 20px 18px;
+      background: linear-gradient(135deg, #0A0A0F, #10101A);
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .header::after {
+      content: ''; position: absolute;
+      top: -60px; right: -40px;
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, #00FF9415 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .header-eyebrow { font-size: 9px; letter-spacing: 4px; color: var(--green); margin-bottom: 4px; text-transform: uppercase; }
+    .header-title { font-size: 26px; font-weight: bold; letter-spacing: -0.5px; font-family: Georgia, serif; line-height: 1.2; }
+    .header-sub { font-size: 10px; color: #444; margin-top: 6px; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin: 0 16px 12px;
+    }
+    .card-label { font-size: 9px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+
+    /* ── PROGRESS BAR ── */
+    .bar-track { background: var(--bg); border-radius: 4px; height: 6px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+    /* ── SLIDER ── */
+    input[type=range] { width: 100%; cursor: pointer; }
+    input[type=range]::-webkit-slider-thumb { cursor: pointer; }
+
+    /* ── CHECKBOX ── */
+    .check-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px; border-radius: 8px; cursor: pointer;
+      transition: background 0.2s; margin-bottom: 4px;
+    }
+    .check-box {
+      width: 18px; height: 18px; border-radius: 4px; flex-shrink: 0;
+      border: 1.5px solid #333; display: flex; align-items: center;
+      justify-content: center; font-size: 11px; margin-top: 1px;
+      transition: all 0.2s;
+    }
+    .check-text { font-size: 12px; color: #C0C0C0; line-height: 1.4; transition: all 0.2s; }
+    .check-text.done { color: #555; text-decoration: line-through; }
+
+    /* ── PHASE CARD ── */
+    .phase-card {
+      margin: 0 16px 8px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0E0E16;
+      transition: border-color 0.3s;
+    }
+    .phase-header {
+      padding: 14px; display: flex; align-items: center; gap: 12px;
+      cursor: pointer;
+    }
+    .phase-icon {
+      width: 44px; height: 44px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .phase-body { padding: 0 14px 14px; border-top: 1px solid var(--border); }
+
+    /* ── RENTAL ── */
+    .field-row { margin-bottom: 12px; }
+    .field-label { display: flex; justify-content: space-between; margin-bottom: 4px; }
+    .field-key { font-size: 10px; color: #888; letter-spacing: 1px; text-transform: uppercase; }
+    .field-val { font-size: 12px; color: var(--text); font-weight: bold; }
+
+    /* ── DEBT CARD ── */
+    .debt-card {
+      margin: 0 16px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      transition: all 0.4s;
+    }
+    .debt-card.killed { background: #0A1A0F; border-color: #00FF9440; }
+
+    /* ── BIG NUMBER ── */
+    .big-num { font-size: 36px; font-weight: bold; font-family: Georgia, serif; }
+
+    /* ── TIMELINE ── */
+    .tl-row { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; padding: 0 16px; }
+    .tl-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #333; flex-shrink: 0; margin-top: 4px; }
+    .tl-line { width: 2px; height: 40px; background: var(--border); margin: 2px auto 0; }
+    .tl-card { flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+
+    /* ── BADGE ── */
+    .badge { font-size: 9px; background: #00FF9410; color: var(--green); border: 1px solid #00FF9430; border-radius: 4px; padding: 2px 7px; display: inline-block; margin: 3px 3px 0 0; }
+
+    /* ── SECTION SPACE ── */
+    .section-top { padding: 16px 16px 0; font-size: 10px; letter-spacing: 3px; color: var(--muted); text-transform: uppercase; margin-bottom: 10px; }
+
+    /* ── CONNECTOR ── */
+    .connector { display: flex; justify-content: center; }
+    .connector-line { width: 2px; height: 16px; }
+
+    .result-box { margin-top: 10px; padding: 10px; border-radius: 8px; }
+    .tip-box { margin-top: 8px; padding: 10px; border-radius: 8px; background: var(--bg); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  PAGE: ROADMAP                             -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page active" id="page-roadmap">
+  <div class="header">
+    <div class="header-eyebrow">Veteran Wealth System</div>
+    <div class="header-title">Your Path to<br><span style="color:var(--green)">Financial Freedom</span></div>
+    <div class="header-sub">Tap each phase · check off milestones</div>
+  </div>
+  <div style="height:14px"></div>
+  <div id="phases-container"></div>
+  <div style="margin:16px;padding:20px;border-radius:12px;background:linear-gradient(135deg,#0A1A0F,#0A0F1A);border:1px solid #00FF9430;text-align:center">
+    <div style="font-size:24px;margin-bottom:6px">🏁</div>
+    <div style="font-size:9px;color:var(--green);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px">The Finish Line</div>
+    <div style="font-size:13px;line-height:1.8">Debt free · Emergency fund stacked<br>Roth IRA growing · Rental income flowing<br>Index funds compounding<br><span style="color:var(--green);font-weight:bold">= Early retirement is real</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  PAGE: DEBT TRACKER                        -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" id="page-debt">
+  <div class="header">
+    <div class="header-eyebrow">Wealth System v1.0</div>
+    <div class="header-title">Debt<br><span style="color:var(--green)">Destruction</span></div>
+    <div class="header-sub" id="debt-summary"></div>
+  </div>
+
+  <!-- Tab sub-nav -->
+  <div style="display:flex;border-bottom:1px solid var(--border)">
+    <button class="nav-btn active" id="sub-dash" onclick="setSubTab('dash')" style="flex:1;flex-direction:row;gap:6px;padding:12px;font-size:10px;letter-spacing:2px;border-bottom:2px solid var(--green);color:var(--green)">DASHBOARD</button>
+    <button class="nav-btn" id="sub-timeline" onclick="setSubTab('timeline')" style="flex:1;flex-direction:row;gap:6px;padding:12px;font-size:10px;letter-spacing:2px;border-bottom:2px solid transparent">TIMELINE</button>
+  </div>
+
+  <div id="sub-page-dash">
+    <div style="height:14px"></div>
+    <!-- Slider -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span class="card-label" style="margin:0">Simulate Month</span>
+        <span style="font-size:14px;color:var(--green);font-weight:bold" id="month-label">Today</span>
+      </div>
+      <input type="range" id="month-slider" min="0" max="14" value="0"
+        oninput="updateDebtView()"
+        style="accent-color:var(--green)">
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#444;margin-top:4px">
+        <span>NOW</span><span>DEBT FREE 🎉</span>
+      </div>
+    </div>
+
+    <!-- Overall -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px">
+        <span class="card-label" style="margin:0">Overall Progress</span>
+        <span style="font-size:14px;color:var(--green)" id="overall-pct">0%</span>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="overall-bar" style="width:0%;background:linear-gradient(90deg,var(--green),var(--blue))"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:11px">
+        <span style="color:var(--orange)" id="remaining-label"></span>
+        <span style="color:var(--green)" id="paid-label"></span>
+      </div>
+    </div>
+
+    <div class="section-top">Debt Breakdown</div>
+    <div id="debt-cards"></div>
+
+    <!-- Snowball -->
+    <div style="margin:0 16px 16px;padding:16px;border-radius:12px;background:linear-gradient(135deg,#0A1A0F,#0A0F1A);border:1px solid #00FF9430">
+      <div style="font-size:9px;letter-spacing:3px;color:var(--green);text-transform:uppercase;margin-bottom:8px">⚡ Snowball Effect</div>
+      <div style="font-size:11px;color:#888;line-height:1.8">
+        Cancel streaming → <span style="color:var(--gold)">+$70/mo freed</span><br>
+        NavyFed killed → <span style="color:var(--green)">+$50/mo freed</span><br>
+        Destiny CC killed → <span style="color:var(--gold)">+$50/mo freed</span><br>
+        NINJA Loan killed → <span style="color:var(--orange)">+$402/mo freed</span><br>
+        <span style="font-size:12px;color:var(--text);font-weight:bold">Total freed: <span style="color:var(--green)">+$572/mo</span></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="sub-page-timeline" style="display:none;padding-top:16px">
+    <div id="timeline-container"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  PAGE: RENTAL ANALYZER                     -->
+<!-- ═══════════════════════════════════════════ -->
+<div class="page" id="page-rental">
+  <div class="header">
+    <div class="header-eyebrow">VA Loan Advantage</div>
+    <div class="header-title">Rental Property<br><span style="color:var(--blue)">Analyzer</span></div>
+    <div class="header-sub">$0 down · Zero PMI · Veteran rate</div>
+  </div>
+  <div style="height:14px"></div>
+
+  <!-- Result banner -->
+  <div id="rental-result" style="margin:0 16px 14px;border-radius:12px;padding:16px;text-align:center;transition:all 0.3s"></div>
+
+  <!-- Breakdown -->
+  <div class="card">
+    <div class="card-label">Monthly Breakdown</div>
+    <div id="rental-breakdown"></div>
+  </div>
+
+  <!-- Sliders -->
+  <div class="card">
+    <div class="card-label">Adjust Numbers</div>
+    <div id="rental-sliders"></div>
+    <div style="margin-top:8px;padding:10px;background:#00C2FF10;border-radius:8px;border:1px solid #00C2FF20">
+      <div style="font-size:10px;color:var(--blue)">⚡ VA Loan = $0 Down</div>
+      <div style="font-size:9px;color:#555;margin-top:2px">No down payment required — your veteran advantage</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════ -->
+<!--  BOTTOM NAV                                -->
+<!-- ═══════════════════════════════════════════ -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" id="nav-roadmap" onclick="showPage('roadmap')">
+    <span class="icon">🗺️</span>Roadmap
+  </button>
+  <button class="nav-btn" id="nav-debt" onclick="showPage('debt')">
+    <span class="icon">💣</span>Debt
+  </button>
+  <button class="nav-btn" id="nav-rental" onclick="showPage('rental')">
+    <span class="icon">🏠</span>Rental
+  </button>
+</nav>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════════
+const DEBTS = [
+  { id:1, name:"NavyFed CC",  balance:41,      min:50,  color:"#00FF94" },
+  { id:2, name:"Destiny CC",  balance:673.48,  min:50,  color:"#FFD700" },
+  { id:3, name:"NINJA Loan",  balance:832,     min:402, color:"#FF6B35" },
+  { id:4, name:"Other Loan",  balance:2480,    min:168, color:"#FF3CAC" },
+];
+
+const PHASES = [
+  {
+    id:1, label:"Phase 1", title:"Destroy Debt", subtitle:"Months 1–14",
+    color:"#FF4444", icon:"💣",
+    milestones:[
+      "Cancel streaming services — free $70/mo",
+      "Pay off NavyFed CC ($41) immediately",
+      "Kill NINJA Loan ($832) — ~2 months",
+      "Wipe Destiny CC ($673) — month 3",
+      "Eliminate Other Loan ($2,480) — month ~14",
+    ],
+    result:"$670/mo in minimums freed forever",
+    tip:"Every dollar freed from debt becomes a soldier in your wealth army. Don't slow down.",
+  },
+  {
+    id:2, label:"Phase 2", title:"Build the Foundation", subtitle:"Months 14–20",
+    color:"#FFB800", icon:"🛡️",
+    milestones:[
+      "Open high-yield savings account (HYSA)",
+      "Save $1,000 starter emergency fund",
+      "Open Roth IRA at Fidelity or Vanguard",
+      "Build to 3 months expenses (~$6,000)",
+      "Contribute $100+/mo to Roth IRA",
+    ],
+    result:"Stable, protected, and growing",
+    tip:"VA disability is tax-free. Roth IRA growth is tax-free. Stack tax-free on tax-free.",
+  },
+  {
+    id:3, label:"Phase 3", title:"Acquire Real Estate", subtitle:"Months 20–30",
+    color:"#00C2FF", icon:"🏠",
+    milestones:[
+      "Research VA loan remaining entitlement",
+      "Get VA loan pre-approval",
+      "Find duplex/multi-unit or rental property",
+      "Run cash flow analysis (Rental tab)",
+      "Close on first investment property",
+    ],
+    result:"Tenant pays mortgage. You build equity.",
+    tip:"Zero down VA loan on a duplex = live free or collect rent. Best wealth hack for veterans.",
+  },
+  {
+    id:4, label:"Phase 4", title:"Stack & Scale", subtitle:"Month 30+",
+    color:"#00FF94", icon:"📈",
+    milestones:[
+      "Max Roth IRA ($7,000/yr)",
+      "Invest in index funds (VTI/FXAIX)",
+      "Reinvest rental cash flow",
+      "Acquire 2nd property when ready",
+      "Track net worth monthly",
+    ],
+    result:"Multiple income streams. Wealth compounds.",
+    tip:"At this stage money works for you. Keep lifestyle inflation low and let compounding do the heavy lifting.",
+  },
+];
+
+// ══════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════
+let checked = JSON.parse(localStorage.getItem('wos-checked') || '{}');
+let expandedPhase = 1;
+let rentalInputs = {
+  purchasePrice:180000, monthlyRent:1400, interestRate:6.5,
+  loanTerm:30, propertyTax:200, insurance:120, maintenance:100,
+  vacancy:8, management:0,
+};
+
+function saveChecked() { localStorage.setItem('wos-checked', JSON.stringify(checked)); }
+
+// ══════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.getElementById('nav-' + id).classList.add('active');
+}
+
+function setSubTab(tab) {
+  const isDash = tab === 'dash';
+  document.getElementById('sub-page-dash').style.display = isDash ? 'block' : 'none';
+  document.getElementById('sub-page-timeline').style.display = isDash ? 'none' : 'block';
+  document.getElementById('sub-dash').style.color = isDash ? 'var(--green)' : 'var(--muted)';
+  document.getElementById('sub-dash').style.borderBottom = isDash ? '2px solid var(--green)' : '2px solid transparent';
+  document.getElementById('sub-timeline').style.color = !isDash ? 'var(--green)' : 'var(--muted)';
+  document.getElementById('sub-timeline').style.borderBottom = !isDash ? '2px solid var(--green)' : '2px solid transparent';
+  if (!isDash) buildTimeline();
+}
+
+// ══════════════════════════════════════════════
+//  DEBT SNOWBALL ENGINE
+// ══════════════════════════════════════════════
+function buildPlan() {
+  let balances = DEBTS.map(d => ({ ...d, remaining: d.balance }));
+  const plan = [];
+  const EXTRA = 400 + 70; // surplus + streaming savings
+
+  for (let m = 0; m < 60; m++) {
+    if (!balances.some(d => d.remaining > 0)) break;
+
+    // Pay minimums
+    balances = balances.map(d => ({
+      ...d, remaining: Math.max(0, d.remaining - d.min)
+    }));
+
+    // Freed minimums from fully paid debts
+    const freed = balances.filter(d => d.remaining === 0).reduce((s, d) => s + d.min, 0);
+    let extra = EXTRA + freed;
+
+    // Apply extra to first active debt (snowball)
+    for (let i = 0; i < balances.length; i++) {
+      if (balances[i].remaining > 0 && extra > 0) {
+        const pay = Math.min(extra, balances[i].remaining);
+        balances[i] = { ...balances[i], remaining: Math.max(0, balances[i].remaining - pay) };
+        extra -= pay;
+        break;
+      }
+    }
+
+    plan.push({
+      month: m + 1,
+      debts: balances.map(d => ({ ...d })),
+      total: balances.reduce((s, d) => s + d.remaining, 0),
+    });
+  }
+  return plan;
+}
+
+const PLAN = buildPlan();
+const TOTAL_DEBT = DEBTS.reduce((s, d) => s + d.balance, 0);
+
+document.getElementById('month-slider').max = PLAN.length;
+document.getElementById('debt-summary').textContent =
+  `Total: $${TOTAL_DEBT.toFixed(2)} → Free in ${PLAN.length} months`;
+
+function getMonthData(m) {
+  if (m === 0) return { debts: DEBTS.map(d => ({ ...d, remaining: d.balance })), total: TOTAL_DEBT };
+  return PLAN[m - 1] || { debts: DEBTS.map(d => ({ ...d, remaining: 0 })), total: 0 };
+}
+
+function freedMonth(debtId) {
+  for (let i = 0; i < PLAN.length; i++) {
+    const d = PLAN[i].debts.find(x => x.id === debtId);
+    if (d && d.remaining === 0) return i + 1;
+  }
+  return null;
+}
+
+function updateDebtView() {
+  const m = parseInt(document.getElementById('month-slider').value);
+  const data = getMonthData(m);
+  const pct = Math.round(((TOTAL_DEBT - data.total) / TOTAL_DEBT) * 100);
+
+  document.getElementById('month-label').textContent = m === 0 ? 'Today' : `Month ${m}`;
+  document.getElementById('overall-pct').textContent = pct + '%';
+  document.getElementById('overall-bar').style.width = pct + '%';
+  document.getElementById('remaining-label').textContent = `Remaining: $${data.total.toFixed(2)}`;
+  document.getElementById('paid-label').textContent = `Paid: $${(TOTAL_DEBT - data.total).toFixed(2)}`;
+
+  const container = document.getElementById('debt-cards');
+  container.innerHTML = '';
+  DEBTS.forEach(debt => {
+    const d = data.debts.find(x => x.id === debt.id);
+    const remaining = d ? d.remaining : 0;
+    const killed = remaining === 0;
+    const pctD = Math.round(((debt.balance - remaining) / debt.balance) * 100);
+    const fm = freedMonth(debt.id);
+
+    container.innerHTML += `
+      <div class="debt-card ${killed ? 'killed' : ''}">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px;align-items:flex-start">
+          <div>
+            <div style="font-size:13px;font-weight:bold">${killed ? '✅ ' : ''}${debt.name}</div>
+            <div style="font-size:10px;color:#555;margin-top:2px">
+              Min: $${debt.min}/mo
+              ${fm ? `<span style="color:${debt.color};margin-left:8px">→ Gone month ${fm}</span>` : ''}
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:16px;font-weight:bold;color:${killed ? 'var(--green)' : debt.color}">
+              ${killed ? 'PAID OFF' : '$' + remaining.toFixed(2)}
+            </div>
+            <div style="font-size:10px;color:#555">of $${debt.balance.toFixed(2)}</div>
+          </div>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="width:${pctD}%;background:${killed ? 'linear-gradient(90deg,var(--green),var(--blue))' : `linear-gradient(90deg,${debt.color}99,${debt.color})`}"></div>
+        </div>
+        <div style="font-size:9px;color:#444;margin-top:4px;text-align:right">${pctD}% destroyed</div>
+      </div>`;
+  });
+}
+
+function buildTimeline() {
+  const container = document.getElementById('timeline-container');
+  container.innerHTML = '';
+  const allMonths = [0, ...PLAN.map((_, i) => i + 1)];
+
+  allMonths.forEach((m, idx) => {
+    const data = getMonthData(m);
+    const isNow = m === 0;
+    const prevData = m > 1 ? getMonthData(m - 1) : null;
+    const newlyFreed = m > 0 ? data.debts.filter(d => {
+      if (d.remaining > 0) return false;
+      if (!prevData) return d.remaining === 0;
+      const prev = prevData.debts.find(x => x.id === d.id);
+      return prev && prev.remaining > 0;
+    }) : [];
+
+    const dotColor = isNow ? 'var(--orange)' : newlyFreed.length > 0 ? 'var(--green)' : 'var(--border)';
+    const badges = newlyFreed.map(d => `<span class="badge">✓ ${d.name} ELIMINATED</span>`).join('');
+
+    container.innerHTML += `
+      <div class="tl-row">
+        <div style="display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0">
+          <div class="tl-dot" style="background:${dotColor};border-color:${dotColor}"></div>
+          ${idx < allMonths.length - 1 ? '<div class="tl-line"></div>' : ''}
+        </div>
+        <div class="tl-card" style="border-color:${newlyFreed.length > 0 ? '#00FF9440' : 'var(--border)'}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:${badges ? '6px' : '0'}">
+            <span style="font-size:11px;color:${isNow ? 'var(--orange)' : '#888'}">${isNow ? 'TODAY' : 'Month ' + m}</span>
+            <span style="font-size:12px;font-weight:bold;color:${data.total === 0 ? 'var(--green)' : 'var(--text)'}">
+              ${data.total === 0 ? '🎉 DEBT FREE' : '$' + data.total.toFixed(0) + ' left'}
+            </span>
+          </div>
+          ${badges}
+          ${isNow ? '<div style="font-size:10px;color:#555;margin-top:4px">Starting point — $' + TOTAL_DEBT.toFixed(2) + ' total</div>' : ''}
+        </div>
+      </div>`;
+  });
+}
+
+updateDebtView();
+
+// ══════════════════════════════════════════════
+//  RENTAL ANALYZER
+// ══════════════════════════════════════════════
+const RENTAL_FIELDS = [
+  { key:'purchasePrice', label:'Purchase Price', prefix:'$', suffix:'', min:50000, max:500000, step:5000 },
+  { key:'monthlyRent',   label:'Monthly Rent',   prefix:'$', suffix:'', min:500,   max:5000,   step:50 },
+  { key:'interestRate',  label:'Interest Rate',  prefix:'',  suffix:'%', min:3,    max:12,     step:0.1 },
+  { key:'propertyTax',   label:'Property Tax/mo',prefix:'$', suffix:'', min:0,     max:800,    step:25 },
+  { key:'insurance',     label:'Insurance/mo',   prefix:'$', suffix:'', min:0,     max:500,    step:10 },
+  { key:'maintenance',   label:'Maintenance/mo', prefix:'$', suffix:'', min:0,     max:500,    step:25 },
+  { key:'vacancy',       label:'Vacancy Rate',   prefix:'',  suffix:'%', min:0,    max:20,     step:1 },
+  { key:'management',    label:'Property Mgmt',  prefix:'',  suffix:'%', min:0,    max:15,     step:1 },
+];
+
+function calcRental() {
+  const r = rentalInputs;
+  const loanAmt = r.purchasePrice;
+  const mr = r.interestRate / 100 / 12;
+  const n = r.loanTerm * 12;
+  const mortgage = mr === 0 ? loanAmt / n : loanAmt * (mr * Math.pow(1+mr,n)) / (Math.pow(1+mr,n)-1);
+  const vacancyLoss = r.monthlyRent * (r.vacancy / 100);
+  const effectiveRent = r.monthlyRent - vacancyLoss;
+  const mgmt = effectiveRent * (r.management / 100);
+  const totalExp = mortgage + r.propertyTax + r.insurance + r.maintenance + mgmt;
+  const cashFlow = effectiveRent - totalExp;
+  const annualCF = cashFlow * 12;
+  const capRate = ((annualCF + mortgage * 12) / r.purchasePrice * 100).toFixed(2);
+  return { mortgage, vacancyLoss, effectiveRent, mgmt, totalExp, cashFlow, annualCF, capRate };
+}
+
+function renderRental() {
+  const { mortgage, vacancyLoss, effectiveRent, mgmt, cashFlow, annualCF, capRate } = calcRental();
+  const pos = cashFlow >= 0;
+
+  document.getElementById('rental-result').style.background =
+    pos ? 'linear-gradient(135deg,#0A1A0F,#0A1520)' : 'linear-gradient(135deg,#1A0A0A,#1A100A)';
+  document.getElementById('rental-result').style.border =
+    `1px solid ${pos ? '#00FF9440' : '#FF444440'}`;
+  document.getElementById('rental-result').innerHTML = `
+    <div style="font-size:9px;color:#666;letter-spacing:3px;text-transform:uppercase;margin-bottom:4px">Monthly Cash Flow</div>
+    <div class="big-num" style="color:${pos ? 'var(--green)' : 'var(--red)'}">${pos ? '+' : ''}$${cashFlow.toFixed(0)}</div>
+    <div style="font-size:10px;color:#555;margin-top:4px">$${Math.abs(annualCF).toFixed(0)}/yr · Cap Rate: ${capRate}%</div>`;
+
+  const rows = [
+    { label:'Gross Rent',      val: rentalInputs.monthlyRent, color:'var(--green)', sign:'+' },
+    { label:`Vacancy (${rentalInputs.vacancy}%)`, val: -vacancyLoss, color:'var(--red)', sign:'-' },
+    { label:'Mortgage (P+I)', val: -mortgage, color:'var(--orange)', sign:'-' },
+    { label:'Property Tax',   val: -rentalInputs.propertyTax, color:'var(--orange)', sign:'-' },
+    { label:'Insurance',      val: -rentalInputs.insurance, color:'var(--orange)', sign:'-' },
+    { label:'Maintenance',    val: -rentalInputs.maintenance, color:'var(--orange)', sign:'-' },
+    { label:'Management',     val: -mgmt, color:'var(--orange)', sign:'-' },
+  ];
+
+  document.getElementById('rental-breakdown').innerHTML = rows.map(r => `
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:11px">
+      <span style="color:#777">${r.label}</span>
+      <span style="color:${r.color}">${r.sign === '+' ? '+' : ''}$${Math.abs(r.val).toFixed(0)}</span>
+    </div>`).join('') + `
+    <div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;display:flex;justify-content:space-between">
+      <span style="font-size:11px;color:#888;font-weight:bold">NET CASH FLOW</span>
+      <span style="font-size:13px;color:${pos ? 'var(--green)' : 'var(--red)'};font-weight:bold">${pos?'+':''}$${cashFlow.toFixed(0)}/mo</span>
+    </div>`;
+
+  document.getElementById('rental-sliders').innerHTML = RENTAL_FIELDS.map(f => `
+    <div class="field-row">
+      <div class="field-label">
+        <span class="field-key">${f.label}</span>
+        <span class="field-val">${f.prefix}${parseFloat(rentalInputs[f.key]).toLocaleString()}${f.suffix}</span>
+      </div>
+      <input type="range" min="${f.min}" max="${f.max}" step="${f.step}" value="${rentalInputs[f.key]}"
+        oninput="rentalInputs['${f.key}']=parseFloat(this.value);renderRental()"
+        style="width:100%;accent-color:var(--blue)">
+    </div>`).join('');
+}
+
+renderRental();
+
+// ══════════════════════════════════════════════
+//  ROADMAP
+// ══════════════════════════════════════════════
+function renderPhases() {
+  const container = document.getElementById('phases-container');
+  container.innerHTML = '';
+
+  PHASES.forEach((phase, idx) => {
+    const phaseDone = phase.milestones.filter((_, i) => checked[`${phase.id}-${i}`]).length;
+    const pct = Math.round((phaseDone / phase.milestones.length) * 100);
+    const isOpen = expandedPhase === phase.id;
+
+    if (idx > 0) {
+      container.innerHTML += `
+        <div class="connector">
+          <div class="connector-line" style="background:linear-gradient(to bottom,${PHASES[idx-1].color}40,${phase.color}40)"></div>
+        </div>`;
+    }
+
+    const milestones = phase.milestones.map((m, i) => {
+      const key = `${phase.id}-${i}`;
+      const done = checked[key];
+      return `
+        <div class="check-row" onclick="toggleCheck(${phase.id},${i})" style="${done ? `background:${phase.color}10` : ''}">
+          <div class="check-box" style="${done ? `background:${phase.color};border-color:${phase.color}` : ''}">
+            ${done ? '✓' : ''}
+          </div>
+          <span class="check-text ${done ? 'done' : ''}">${m}</span>
+        </div>`;
+    }).join('');
+
+    container.innerHTML += `
+      <div class="phase-card" style="border-color:${isOpen ? phase.color + '60' : 'var(--border)'};background:${isOpen ? 'var(--surface)' : '#0E0E16'}">
+        <div class="phase-header" onclick="togglePhase(${phase.id})">
+          <div class="phase-icon" style="background:${phase.color}15;border:1px solid ${phase.color}40">
+            ${phase.icon}
+          </div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <div>
+                <div style="font-size:9px;color:${phase.color};letter-spacing:2px;text-transform:uppercase">${phase.label} · ${phase.subtitle}</div>
+                <div style="font-size:15px;font-weight:bold;margin-top:1px">${phase.title}</div>
+              </div>
+              <div style="font-size:14px;color:${pct===100 ? 'var(--green)' : '#444'}">${pct===100 ? '✅' : isOpen ? '▲' : '▼'}</div>
+            </div>
+            <div class="bar-track" style="margin-top:8px;height:3px">
+              <div class="bar-fill" style="width:${pct}%;background:${phase.color}"></div>
+            </div>
+          </div>
+        </div>
+        ${isOpen ? `
+        <div class="phase-body">
+          <div style="padding-top:12px">${milestones}</div>
+          <div class="result-box" style="background:${phase.color}10;border:1px solid ${phase.color}30">
+            <div style="font-size:9px;color:${phase.color};letter-spacing:2px;text-transform:uppercase;margin-bottom:3px">Phase Result</div>
+            <div style="font-size:12px">${phase.result}</div>
+          </div>
+          <div class="tip-box">
+            <div style="font-size:9px;color:#555;letter-spacing:2px;text-transform:uppercase;margin-bottom:3px">💡 Tip</div>
+            <div style="font-size:11px;color:#777;line-height:1.5">${phase.tip}</div>
+          </div>
+        </div>` : ''}
+      </div>`;
+  });
+}
+
+function togglePhase(id) {
+  expandedPhase = expandedPhase === id ? null : id;
+  renderPhases();
+}
+
+function toggleCheck(phaseId, i) {
+  const key = `${phaseId}-${i}`;
+  checked[key] = !checked[key];
+  saveChecked();
+  renderPhases();
+}
+
+renderPhases();
+
+// ══════════════════════════════════════════════
+//  SERVICE WORKER REGISTRATION
+// ══════════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
